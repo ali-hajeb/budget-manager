@@ -2,40 +2,43 @@ import { Box, Button, Container, Grid, Modal, TextInput, Title } from "@mantine/
 import CategoryEditor from "../components/CategoryEditor";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
-import axios from "axios";
-import useLoadCategory from "../hooks/useLoadCategory";
-import { ICategory } from "../lib/models/category";
-import { title } from "process";
+// import axios from "axios";
+// import useLoadCategory from "../hooks/useLoadCategory";
+// import { ICategory } from "../lib/models/category";
+import { updateCategory, createCategory, deleteCategory } from "../lib/database/category/";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "../utils/db";
 
 type Source = 'source' | 'period' | 'program' | 'operator';
-type SourceEditorHandler = ((data: ICategory) => Promise<void>);
+// type SourceEditorHandler = ((data: ICategory) => Promise<void>);
 // type ISourceEditor = Record<Source, any>;
 
 export default function SettingPage() {
-    const [source, setSource, updateSource, createSource, deleteSource] = useLoadCategory('source');
-    const [period, setPeriod, updatePeriod, createPeriod, deletePeriod] = useLoadCategory('period');
-    const [program, setProgram, updateProgram, createProgram, deleteProgram] = useLoadCategory('program');
-    const [operator, setOperator, updateOperator, createOperator, deleteOperator] = useLoadCategory('operator');
+    const categoryList = useLiveQuery(() => db.category.toArray());
+    // const [source, setSource, updateSource, createSource, deleteSource] = useLoadCategory('source');
+    // const [period, setPeriod, updatePeriod, createPeriod, deletePeriod] = useLoadCategory('period');
+    // const [program, setProgram, updateProgram, createProgram, deleteProgram] = useLoadCategory('program');
+    // const [operator, setOperator, updateOperator, createOperator, deleteOperator] = useLoadCategory('operator');
     const [categoryEditorValue, setCategoryEditorValue] = useState<string>('');
     const [categoryEditorId, setCategoryEditorId] = useState<string>('');
     const [editorSource, setEditorSource] = useState<Source>('source');
     const [opened, { open, close }] = useDisclosure(false);
 
-    const sourceEditor = { 
-        source: updateSource,
-        period: updatePeriod,
-        program: updateProgram,
-        operator: updateOperator,
-    }
+    // const sourceEditor = { 
+    //     source: updateSource,
+    //     period: updatePeriod,
+    //     program: updateProgram,
+    //     operator: updateOperator,
+    // }
 
-    const sourceUpdator = {
-        source: [createSource, deleteSource],
-        period: [createPeriod, deletePeriod],
-        program: [createProgram, deleteProgram],
-        operator: [createOperator, deleteOperator],
-    }
+    // const sourceUpdator = {
+    //     source: [createSource, deleteSource],
+    //     period: [createPeriod, deletePeriod],
+    //     program: [createProgram, deleteProgram],
+    //     operator: [createOperator, deleteOperator],
+    // }
 
-    const compileData = () => ({source: source, program: program, period: period, operator: operator});
+    // const compileData = () => ({source: source, program: program, period: period, operator: operator});
 
     const editorTextChangeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
         setCategoryEditorValue(e.currentTarget.value);
@@ -49,7 +52,8 @@ export default function SettingPage() {
     }
 
     const editCategories = (id: string, value: string, source: Source) => {
-        sourceEditor[source]({_id: id, title: value, context: source});
+        // sourceEditor[source]({_id: id, title: value, context: source});
+        updateCategory({_id: id, title: value, context: source});
     };
 
     const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
@@ -59,7 +63,9 @@ export default function SettingPage() {
     }
     
     const updateCategories = (value: string, source: string) => {
-        sourceUpdator[source as Source][0]({title: value, context: source});
+        createCategory({title: value, context: source});
+
+        // sourceUpdator[source as Source][0]({title: value, context: source});
         // createSource({title: value, context: source});
         // axios.post("/api/category", { title: value, context: source})
         //     .then((res) => {
@@ -82,7 +88,8 @@ export default function SettingPage() {
     };
 
     const deleteCategoryHandler = (id: string, source: string) => {
-        sourceUpdator[source as Source][1](id);
+        deleteCategory(id);
+        // sourceUpdator[source as Source][1](id);
         // deleteSource(id);
     };
 
@@ -96,7 +103,8 @@ export default function SettingPage() {
                         deleteHandler={deleteCategoryHandler} 
                         editHandler={editHandler} 
                         updateListHandler={updateCategories} 
-                        categories={source} />
+                        // categories={source}
+                        categories={categoryList?.filter(cat => cat.context === 'source')} />
                 </Grid.Col>
                 <Grid.Col span={6} p={'md'}>
                     <Title order={2} fz={'h5'} mt={'md'} mb={'sm'}>برنامه</Title>
@@ -105,7 +113,8 @@ export default function SettingPage() {
                         deleteHandler={deleteCategoryHandler} 
                         editHandler={editHandler} 
                         updateListHandler={updateCategories}
-                        categories={program} />
+                        // categories={program}
+                        categories={categoryList?.filter(cat => cat.context === 'program')} />
                 </Grid.Col>
                 <Grid.Col span={6} p={'md'}>
                     <Title order={2} fz={'h5'} mt={'md'} mb={'sm'}>واحد اجرایی</Title>
@@ -114,7 +123,8 @@ export default function SettingPage() {
                         deleteHandler={deleteCategoryHandler} 
                         editHandler={editHandler}
                         updateListHandler={updateCategories}
-                        categories={operator} />
+                        // categories={operator}
+                        categories={categoryList?.filter(cat => cat.context === 'operator')} />
                 </Grid.Col>
                 <Grid.Col span={6} p={'md'}>
                     <Title order={2} fz={'h5'} mt={'md'} mb={'sm'}>دوره</Title>
@@ -123,7 +133,8 @@ export default function SettingPage() {
                         deleteHandler={deleteCategoryHandler} 
                         editHandler={editHandler} 
                         updateListHandler={updateCategories}
-                        categories={period} />
+                        // categories={period}
+                        categories={categoryList?.filter(cat => cat.context === 'period')} />
                 </Grid.Col>
             </Grid>
             <Modal opened={opened} onClose={close} title="ویرایش">

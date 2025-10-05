@@ -13,13 +13,15 @@ import { filterFields } from "../constants";
 import { ListReportPage, ReportPage } from "./ReportPage";
 import BudgetPage from "./BudgetIncreasePage";
 import { toFarsiNumber } from "../utils/number";
+import { db } from "../utils/db";
+import { useLiveQuery } from "dexie-react-hooks";
 
 export const Categories: Record<CategoryType, string> = {source: 'منبع', period: 'دوره', program: 'برنامه', operator: 'واحد اجرایی'};
 
 const LIMIT = 25;
 
 export default function BudgetListPage() {
-    const [data, setData] = useState<IBudgetPopulated[]>([]);
+    // const [data, setData] = useState<IBudgetPopulated[]>([]);
     const [viewMode, setViewMode] = useState<IBudgetPopulated | null>(null);
     const [allocationMode, setAllocationMode] = useState<IBudgetPopulated | null>(null);
     const [printMode, setPrintMode] = useState<IBudgetPopulated[] | null>(null);
@@ -28,19 +30,26 @@ export default function BudgetListPage() {
     const [printItemCount, setPrintItemCount] = useState<number>(0);
     const [opened, { open, close }] = useDisclosure(false);
 
+    const data = useLiveQuery(async () => await db.budget.toCollection().with({
+        source: 'source',    // Replaces budget.source (ID) with the category object
+        program: 'program',  // Same for others
+        period: 'period',
+        operator: 'operator'
+    }), []);
+
     const getList = useCallback(() => {
-        axios.get('/api/budget', { params: { filter: {}, skip: page * LIMIT, limit: LIMIT }})
-            .then(res => {
-                setData(res.data.budget);
-                if (res.data.budget && res.data.budget.length) {
-                    const items = res.data.budget.filter((item: IBudgetPopulated) => item.action === 'init').length;
-                    const total = Math.ceil(items / LIMIT);
-                    setTotalPages(total);
-                }
-            })
-            .catch(err => {
-                console.error(err);
-            });
+        // axios.get('/api/budget', { params: { filter: {}, skip: page * LIMIT, limit: LIMIT }})
+        //     .then(res => {
+        //         setData(res.data.budget);
+        //         if (res.data.budget && res.data.budget.length) {
+        //             const items = res.data.budget.filter((item: IBudgetPopulated) => item.action === 'init').length;
+        //             const total = Math.ceil(items / LIMIT);
+        //             setTotalPages(total);
+        //         }
+        //     })
+        //     .catch(err => {
+        //         console.error(err);
+        //     });
     }, []);
 
     useEffect(() => {

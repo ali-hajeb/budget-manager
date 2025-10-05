@@ -1,6 +1,6 @@
 'use client'
 import { Autocomplete, Box, Button, Container, Grid, Group, Input, NumberInput, Select, Text, TextInput } from "@mantine/core";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import useLoadCategory from "../hooks/useLoadCategory";
 import DescriptionBox from "../components/DescriptionBox";
 import { IBudget, IBudgetDescItem } from "../lib/models/budget";
@@ -14,6 +14,8 @@ import DatePicker from "react-multi-date-picker";
 import persian from "react-date-object/calendars/persian"
 import persian_fa from "react-date-object/locales/persian_fa"
 import { useDisclosure } from "@mantine/hooks";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "../utils/db";
 
 interface IButtonState {
     color: string | undefined; 
@@ -41,10 +43,15 @@ export default function BudgetPage({action, _source, _program, _period, _operato
     const [loading, setLoading] = useState(false);
     const [btnState, setBtnState] = useState<IButtonState>({color: undefined, icon: undefined})
 
-    const [sourceList] = useLoadCategory('source');
-    const [periodList] = useLoadCategory('period');
-    const [programList] = useLoadCategory('program');
-    const [operatorList] = useLoadCategory('operator');
+    // const [sourceList] = useLoadCategory('source');
+    // const [periodList] = useLoadCategory('period');
+    // const [programList] = useLoadCategory('program');
+    // const [operatorList] = useLoadCategory('operator');
+    const categoryList = useLiveQuery(() => db.category.toArray());
+    const sourceList = useMemo(() => categoryList?.filter(cat => cat.context === 'source'), [categoryList]);
+    const programList = useMemo(() => categoryList?.filter(cat => cat.context === 'program'), [categoryList]);
+    const periodList = useMemo(() => categoryList?.filter(cat => cat.context === 'period'), [categoryList]);
+    const operatorList = useMemo(() => categoryList?.filter(cat => cat.context === 'operator'), [categoryList]);
 
     const convertCategoryToComboList = (categoryList: ICategory[]): string[] => {
         if (categoryList && categoryList.length) {
@@ -54,9 +61,11 @@ export default function BudgetPage({action, _source, _program, _period, _operato
         return [];
     }
 
-    const autocompleteToId = (value: string, list: ICategory[]) => {
-        const selected = list.find(item => item.title === value);
-        return selected?._id;
+    const autocompleteToId = (value: string, list: ICategory[] | undefined) => {
+        if (list) {
+            const selected = list.find(item => item.title === value);
+            return selected?._id;
+        }
     }
 
     const handleTextChange = (fn: React.Dispatch<React.SetStateAction<string>>) => {
@@ -70,10 +79,10 @@ export default function BudgetPage({action, _source, _program, _period, _operato
         setLoading(true);
         const data: IBudget = {
             date: new Date(date).toISOString(),
-            source: autocompleteToId(source, sourceList as ICategory[]) || '', 
-            program: autocompleteToId(program, programList as ICategory[]) || '', 
-            period: autocompleteToId(period, periodList as ICategory[]) || '', 
-            operator: autocompleteToId(operator, operatorList as ICategory[]) || '',
+            source: autocompleteToId(source, sourceList) || '', 
+            program: autocompleteToId(program, programList) || '', 
+            period: autocompleteToId(period, periodList) || '', 
+            operator: autocompleteToId(operator, operatorList) || '',
             action: action ? 'deposit' : 'withdrawal',
             code,
             desc: {desc, items: [...descItems]},
