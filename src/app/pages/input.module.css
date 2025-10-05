@@ -1,0 +1,28 @@
+.baseinput {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    resize: var(--input-resize, none);
+    width: 100%;
+    text-align: var(--input-text-align);
+    color: var(--input-color);
+    border: calc(.0625rem * var(--mantine-scale)) solid var(--input-bd);
+    background-color: var(--input-bg);
+    font-family: var(--input-font-family, var(--mantine-font-family));
+    height: var(--input-size);
+    min-height: var(--input-height);
+    line-height: var(--input-line-height);
+    font-size: var(--_input-fz, var(--input-fz, var(--mantine-font-size-md)));
+    border-radius: var(--input-radius);
+    padding-top: var(--input-padding-y, 0rem);
+    padding-bottom: var(--input-padding-y, 0rem);
+    cursor: var(--input-cursor);
+    overflow: var(--input-overflow);
+    transition: border-color .1s;
+    display: block;
+}
+
+.dNone input {
+    display: none;
+}

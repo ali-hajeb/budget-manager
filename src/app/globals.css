@@ -1,25 +1,27 @@
 :root {
-  --background: #ffffff;
+  --background: var(--mantine-primary-color-filled);
   --foreground: #171717;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* @media (prefers-color-scheme: dark) { */
+/*   :root { */
+/*     --background: #0a0a0a; */
+/*     --foreground: #ededed; */
+/*   } */
+/* } */
 
 html,
 body {
+    direction: rtl;
   max-width: 100vw;
   overflow-x: hidden;
+    font-family: Vazirmatn;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  /* font-family: Arial, Helvetica, sans-serif; */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -33,6 +35,15 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+td {
+    font-feature-settings: "ss01", "tnum";
+}
+
+input::placeholder {
+    font-family: Vazirmatn;
+    font-feature-settings: "ss01";
 }
 
 @media (prefers-color-scheme: dark) {
