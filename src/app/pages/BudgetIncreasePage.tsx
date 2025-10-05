@@ -3,7 +3,7 @@ import { Autocomplete, Box, Button, Container, Grid, Group, Input, NumberInput, 
 import React, { useMemo, useState } from "react";
 import useLoadCategory from "../hooks/useLoadCategory";
 import DescriptionBox from "../components/DescriptionBox";
-import { IBudget, IBudgetDescItem } from "../lib/models/budget";
+// import { IBudget, IBudgetDescItem } from "../lib/models/budget";
 import axios from "axios";
 import { ICategory } from "../lib/models/category";
 // import { DatePicker } from "zaman";
@@ -15,7 +15,8 @@ import persian from "react-date-object/calendars/persian"
 import persian_fa from "react-date-object/locales/persian_fa"
 import { useDisclosure } from "@mantine/hooks";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db } from "../utils/db";
+import { db, IBudget, IBudgetDescItem } from "../utils/db";
+import { createBudget } from "../lib/database/budget";
 
 interface IButtonState {
     color: string | undefined; 
@@ -88,10 +89,11 @@ export default function BudgetPage({action, _source, _program, _period, _operato
             desc: {desc, items: [...descItems]},
             value: parseInt(value),
         };
-        axios.post('/api/budget', data)
+        createBudget(data)
+        // axios.post('/api/budget', data)
             .then((res) => {
                 setBtnState({color: 'green', icon: <IconCheck size={16} />});
-                console.log(res.data);
+                // console.log(res.data);
             })
             .catch((err) => {
                 setBtnState({color: 'red', icon: <IconExclamationCircle size={16} />});

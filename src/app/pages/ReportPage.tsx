@@ -2,16 +2,26 @@ import { Document, Page, Text as PdfText, View, StyleSheet, Font } from '@react-
 import { CategoryType, IBudgetPopulated } from '../types/data';
 import { numberWithCommas, toFarsiNumber } from '../utils/number';
 import { shamsi, shamsiDateTime } from '../utils/date';
+import getVazirRegularBase64 from '../constants/Vazirmatn-Regular.js';
+import getVazirBoldBase64 from '../constants/Vazirmatn-Regular.js';
 
 const Categories: Record<CategoryType, string> = {source: 'منبع', period: 'دوره', program: 'برنامه', operator: 'واحد اجرایی'};
 
 Font.register({
     family: 'Vazir',
     fonts: [
-        {src: '/fonts/Vazirmatn-Regular.ttf', fontWeight: 'normal' }, // Adjust path based on your project structure
-        {src: '/fonts/Vazirmatn-Bold.ttf', fontWeight: 'normal'}, // Adjust path based on your project structure
+        {src: 'data:font/truetype;base64,' + getVazirRegularBase64(), fontWeight: 'normal' }, // Adjust path based on your project structure
+        {src: 'data:font/truetype;base64,' + getVazirBoldBase64(), fontWeight: 'bold'}, // Adjust path based on your project structure
     ]
 });
+
+// Font.register({
+//     family: 'Vazir',
+//     fonts: [
+//         {src: '/fonts/Vazirmatn-Regular.ttf', fontWeight: 'normal' }, // Adjust path based on your project structure
+//         {src: '/fonts/Vazirmatn-Bold.ttf', fontWeight: 'bold'}, // Adjust path based on your project structure
+//     ]
+// });
 
 const styles = StyleSheet.create({
     page: {

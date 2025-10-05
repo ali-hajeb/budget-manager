@@ -15,8 +15,17 @@ import BudgetPage from "./BudgetIncreasePage";
 import { toFarsiNumber } from "../utils/number";
 import { db } from "../utils/db";
 import { useLiveQuery } from "dexie-react-hooks";
+import { IBudget } from "../lib/models/budget";
+import { Collection, InsertType } from "dexie";
+import { deleteBudget } from "../lib/database/budget";
 
 export const Categories: Record<CategoryType, string> = {source: 'منبع', period: 'دوره', program: 'برنامه', operator: 'واحد اجرایی'};
+
+interface ISearchFilter {
+    type: 1 | 2 | 3 | 0;
+    field: string;
+    value: string | number;
+}
 
 const LIMIT = 25;
 
@@ -29,13 +38,64 @@ export default function BudgetListPage() {
     const [totalPages, setTotalPages] = useState<number>(0);
     const [printItemCount, setPrintItemCount] = useState<number>(0);
     const [opened, { open, close }] = useDisclosure(false);
+    const [searchFilter, setSearchFilter] = useState<ISearchFilter>({type: 0, field: '', value: ''});
 
-    const data = useLiveQuery(async () => await db.budget.toCollection().with({
-        source: 'source',    // Replaces budget.source (ID) with the category object
-        program: 'program',  // Same for others
-        period: 'period',
-        operator: 'operator'
-    }), []);
+    const data = useLiveQuery(async () => {
+        const rawBudgets = await db.budget.toArray();
+        const list = await Promise.all(
+            rawBudgets.map(async (budget) => {
+                // Populate each FK individually (or use .with() on collection if possible)
+                const withSource = budget.source 
+                    ? { ...budget, source: await db.category.get(budget.source) } 
+                    : { ...budget, source: null };
+
+                const withProgram = withSource.program 
+                    ? { ...withSource, program: await db.category.get(withSource.program) } 
+                    : { ...withSource, program: null };
+
+                const withPeriod = withProgram.period 
+                    ? { ...withProgram, period: await db.category.get(withProgram.period) } 
+                    : { ...withProgram, period: null };
+
+                const withOperator = withPeriod.operator 
+                    ? { ...withPeriod, operator: await db.category.get(withPeriod.operator) } 
+                    : { ...withPeriod, operator: null };
+
+                return withOperator;
+            })
+        );
+        console.log(list);
+
+        if (searchFilter && list) {
+
+        console.log('1');
+            switch (searchFilter.type) { 
+                case 1: {
+                    console.log('2');
+                    return list.filter(budget => 
+                        ((budget as unknown as IBudgetPopulated)[searchFilter.field as CategoryType].title)
+                            .includes(searchFilter.value.toString()));
+                }
+                case 2: {
+                    console.log('3');
+                    return list.filter(budget => 
+                        parseInt(budget[searchFilter.field as ('value' | 'remaining')] as unknown as string) === parseInt(searchFilter.value as string));
+                }
+                case 3: {
+                    console.log('4');
+                    return list.filter(budget => 
+                        (budget[searchFilter.field as keyof IBudget] as string)
+                            .includes(searchFilter.value as string));
+                }
+                default: 
+                    console.log('5');
+                    return list;
+            } 
+        } else {
+                    console.log('6');
+            return list;
+        }
+    }, [searchFilter]);
 
     const getList = useCallback(() => {
         // axios.get('/api/budget', { params: { filter: {}, skip: page * LIMIT, limit: LIMIT }})
@@ -57,13 +117,31 @@ export default function BudgetListPage() {
     }, []);
 
     const searchHandler = (search: Record<string, string | number | object>) => {
-        axios.get('/api/budget', { params: { filter: JSON.stringify({...search}), skip: 0, limit: LIMIT}})
-            .then(res => {
-                setData(res.data.budget);
-            })
-            .catch(err => {
-                console.error(err);
-            });
+        // axios.get('/api/budget', { params: { filter: JSON.stringify({...search}), skip: 0, limit: LIMIT}})
+        //     .then(res => {
+        //         setData(res.data.budget);
+        //     })
+        //     .catch(err => {
+        //         console.error(err);
+        //     });
+        
+        for (const key in search) {
+            console.log(">", key, Categories['operator']);
+            if (key === 'noFilter') {
+                setSearchFilter({type: 0, field: '', value: ''})
+                break;
+            } else if (Categories[key as CategoryType]) {
+                console.log("+", key, search[key]);
+                setSearchFilter({type: 1, field: key, value: search[key] as string})
+            } else if (key === 'value' || key === 'remaining') {
+                console.log("$", key, search[key]);
+                setSearchFilter({type: 2, field: key, value: search[key] as number})
+            } else {
+                console.log("*", key, search[key]);
+                setSearchFilter({type: 3, field: key, value: search[key] as string})
+            }
+        }
+
     }
 
     const viewRecordHandler = (record: IBudgetPopulated) => {
@@ -77,21 +155,23 @@ export default function BudgetListPage() {
     };
 
     const deleteRecordHandler = (id: string, deleteSub?: boolean) => {
-        axios.delete("/api/budget", { data: {_id: id, deleteSub: deleteSub? deleteSub : false}})
-            .then(_ => {
-                setData(s => {
-                    const updated = [...s];
-                    const index = updated.findIndex(item => item._id === id);
-                    if (index > -1) {
-                        updated.splice(index, 1);
-                    }
+        deleteBudget(id, deleteSub);
 
-                    return updated;
-                });
-            })
-            .catch(err => {
-                console.log(err);
-            });
+        // axios.delete("/api/budget", { data: {_id: id, deleteSub: deleteSub? deleteSub : false}})
+        //     .then(_ => {
+        //         setData(s => {
+        //             const updated = [...s];
+        //             const index = updated.findIndex(item => item._id === id);
+        //             if (index > -1) {
+        //                 updated.splice(index, 1);
+        //             }
+        //
+        //             return updated;
+        //         });
+        //     })
+        //     .catch(err => {
+        //         console.log(err);
+        //     });
     };
 
     const modalCloseHandler = () => {
@@ -102,12 +182,14 @@ export default function BudgetListPage() {
     }
 
     const printListClickHandler = () => {
-        setPrintMode(_ => {
-            const list = data.filter(item => item.action === 'init')
-            setPrintItemCount(list.length);
-            return list;
-        });
-        open();
+        if (data) {
+            setPrintMode(s => {
+                const list = data.filter(item => item.action === 'init')
+                setPrintItemCount(list.length);
+                return list;
+            });
+            open();
+        }
     }
 
     const printItemCountChangeHandler = (number: string | number) => {
@@ -116,7 +198,7 @@ export default function BudgetListPage() {
 
     const generateReport = () => {
         console.log(printMode, viewMode);
-        if (viewMode) {
+        if (viewMode && data) {
             console.log('VIEW');
             let list: IBudgetPopulated[] = [];
             if (viewMode?.action === 'init') {
@@ -168,7 +250,7 @@ export default function BudgetListPage() {
                 {viewMode?._id &&
                     <Grid>
                         <Grid.Col span={{base: 12, md: viewMode.action === 'init' ? 3 : 12}}>
-                            <Table withTableBorder>
+                            <Table withTableBorder miw={viewMode.action !== 'init' ? 350 : 'auto'}>
                                 <Table.Tbody>
                                     <Table.Tr>
                                         <Table.Th bg={'gray.2'} colSpan={2} ta={'center'}>سند منبع اعتبار</Table.Th>
@@ -237,7 +319,7 @@ export default function BudgetListPage() {
                                     </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>
-                                    {data.length && data.filter(d => d.code === viewMode.code).reverse()
+                                    {data && data.filter(d => d.code === viewMode.code).reverse()
                                         .map((row, index) => <Table.Tr key={row._id}>
                                             <Table.Td>{index + 1}</Table.Td>
                                             <Table.Td>{row.action === 'withdrawal' ? 
@@ -305,7 +387,7 @@ export default function BudgetListPage() {
                                 .slice(page * LIMIT, page * LIMIT + LIMIT)
                                 .map((item, i) => <React.Fragment key={i}><Table.Tr>
                                     <Table.Td>
-                                        <Accordion.Item key={item._id} maw={16} value={item._id || ''}>
+                                        <Accordion.Item key={item._id} maw={16} value={`${i}`}> 
                                             <Accordion.Control maw={16}>
                                             </Accordion.Control>
                                         </Accordion.Item>
@@ -336,7 +418,7 @@ export default function BudgetListPage() {
                                 </Table.Tr>
                                     <Table.Tr bg={'lavender'} p={0}>
                                         <Table.Td colSpan={12} p={0} bd={'none'}>
-                                            <Accordion.Item key={item._id} bd={'none'} value={item._id || ''}>
+                                            <Accordion.Item key={item._id} bd={'none'} value={`${i}`}>
                                                 <Accordion.Panel bd={'none'}>
                                                     <Table>
                                                         <Table.Thead>

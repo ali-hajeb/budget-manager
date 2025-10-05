@@ -2,14 +2,13 @@ import { db, IBudget } from '../../../utils/db';
 
 const createBudget = async (data: IBudget) => {
     try {
-        const existingBudgets = await db.budget.where('action')
+        const existingBudget = await db.budget.where('action')
                                                 .equalsIgnoreCase('init')
-                                                .filter(item => item.code === data.code).toArray();
-        if (existingBudgets && existingBudgets.length > 0) {
-            const existingBudget = existingBudgets[0];
+                                                .filter(item => item.code === data.code).first();
+        if (existingBudget) {
             const action = data.action === 'withdrawal' ? -1 : 1;
             const updatedRemaining = (existingBudget.remaining as number) + action * data.value;
-            await db.budget.update(existingBudget._id, {remaining: updatedRemaining});
+            await db.budget.update(existingBudget._id, {...existingBudget, remaining: updatedRemaining});
         } else {
             data.remaining = data.value;
             data.action = 'init';
@@ -46,7 +45,7 @@ const deleteBudget = async (id: string, deleteSub?: boolean) => {
                 const multiplier = item.action === 'withdrawal' ? 1 : -1;
                 if (mainBudget) {
                     const updatedRemaining = (mainBudget.remaining || 0) + (multiplier * item.value);
-                    await db.budget.update(mainBudget._id, {remaining: updatedRemaining});
+                    await db.budget.update(mainBudget._id, {...mainBudget, remaining: updatedRemaining});
                 }
 
             }

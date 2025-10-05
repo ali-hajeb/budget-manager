@@ -32,7 +32,7 @@ export default function SearchBox({filterFields, searchHandler}: SearchBoxProps)
         e.preventDefault();
         setSearchStr('');
         setFilter(null)
-        searchHandler({});
+        searchHandler({noFilter: 1});
     }
 
     return (
