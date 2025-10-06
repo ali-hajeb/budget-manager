@@ -9,7 +9,7 @@ const theme = createTheme({});
 export const metadata: Metadata = {
   title: "سمبا | سامانه مدیریت بودجه و اعتبارات",
   description: "سامانه مدیریت بودجه و اعتبارات",
-    manifest: '../../public/manifest.json'
+    // manifest: '../../public/manifest.json'
 };
 
 export default function RootLayout({

@@ -1,6 +1,9 @@
 import Dexie, { EntityTable } from "dexie";
 import Budget from "../lib/models/budget";
 import relationship from "dexie-relationships";
+import { categories } from "../constants/category";
+import { exportDB } from "dexie-export-import";
+import { saveAs } from "file-saver";
 
 export interface ICategory {
     _id?: string;
@@ -42,4 +45,17 @@ db.version(1).stores({
     budget: '++_id, source -> category._id, program -> category._id, period -> category._id, operator -> category._id, date, code, action, value, remaining, desc'
 });
 
-export { db };
+const loadDefaultData = async () => {
+    try {
+        await db.category.bulkAdd(categories);
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+const exportDatabase = async () => {
+    const blob = await exportDB(db, {prettyJson: true});
+    saveAs(blob, 'db_export.json');
+}
+
+export { db, loadDefaultData , exportDatabase };

@@ -327,10 +327,10 @@ export default function BudgetListPage() {
                                                 : 
                                                 <Text size="sm" c="green">افزایش اعتبار</Text>}
                                             </Table.Td>
-                                            <Table.Td>{row.source.title}</Table.Td>
-                                            <Table.Td>{row.period.title}</Table.Td>
-                                            <Table.Td>{row.program.title}</Table.Td>
-                                            <Table.Td>{row.operator.title}</Table.Td>
+                                            <Table.Td>{row.source && row.source.title}</Table.Td>
+                                            <Table.Td>{row.period && row.period.title}</Table.Td>
+                                            <Table.Td>{row.program && row.program.title}</Table.Td>
+                                            <Table.Td>{row.operator && row.operator.title}</Table.Td>
                                             <Table.Td><NumberFormatter value={row.value} thousandSeparator/></Table.Td>
                                             <Table.Td>{row.desc.desc}</Table.Td>
                                             <Table.Td>{shamsi(row.date)}</Table.Td>
@@ -394,10 +394,10 @@ export default function BudgetListPage() {
                                     </Table.Td>
                                     <Table.Td>{i + 1}</Table.Td>
                                     <Table.Td>{item.code}</Table.Td>
-                                    <Table.Td>{item.source.title}</Table.Td>
-                                    <Table.Td>{item.period.title}</Table.Td>
-                                    <Table.Td>{item.program.title}</Table.Td>
-                                    <Table.Td>{item.operator.title}</Table.Td>
+                                    <Table.Td>{item.source && item.source.title}</Table.Td>
+                                    <Table.Td>{item.period && item.period.title}</Table.Td>
+                                    <Table.Td>{item.program && item.program.title}</Table.Td>
+                                    <Table.Td>{item.operator && item.operator.title}</Table.Td>
                                     <Table.Td><NumberFormatter value={item.value} thousandSeparator/></Table.Td>
                                     <Table.Td><NumberFormatter value={item.remaining} thousandSeparator/></Table.Td>
                                     <Table.Td>{shamsi(item.date)}</Table.Td>
@@ -444,10 +444,10 @@ export default function BudgetListPage() {
                                                                         : 
                                                                         <Text size="sm" c="green">افزایش اعتبار</Text>}
                                                                     </Table.Td>
-                                                                    <Table.Td>{row.source.title}</Table.Td>
-                                                                    <Table.Td>{row.period.title}</Table.Td>
-                                                                    <Table.Td>{row.program.title}</Table.Td>
-                                                                    <Table.Td>{row.operator.title}</Table.Td>
+                                                                    <Table.Td>{row.source && row.source.title}</Table.Td>
+                                                                    <Table.Td>{row.period && row.period.title}</Table.Td>
+                                                                    <Table.Td>{row.program && row.program.title}</Table.Td>
+                                                                    <Table.Td>{row.operator && row.operator.title}</Table.Td>
                                                                     <Table.Td><NumberFormatter value={row.value} thousandSeparator/></Table.Td>
                                                                     <Table.Td>{row.desc.desc}</Table.Td>
                                                                     <Table.Td>{shamsi(row.date)}</Table.Td>

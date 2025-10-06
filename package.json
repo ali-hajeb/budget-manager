@@ -17,6 +17,7 @@
     "@tabler/icons-react": "^3.35.0",
     "axios": "^1.12.2",
     "dexie": "^4.2.0",
+    "dexie-export-import": "^4.1.4",
     "dexie-react-hooks": "^4.2.0",
     "dexie-relationships": "^1.2.11",
     "file-saver": "^2.0.5",

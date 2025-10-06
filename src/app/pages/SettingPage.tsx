@@ -1,4 +1,4 @@
-import { Box, Button, Container, Grid, Modal, TextInput, Title } from "@mantine/core";
+import { Box, Button, Container, Grid, Group, Modal, TextInput, Title } from "@mantine/core";
 import CategoryEditor from "../components/CategoryEditor";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
@@ -7,7 +7,8 @@ import { useDisclosure } from "@mantine/hooks";
 // import { ICategory } from "../lib/models/category";
 import { updateCategory, createCategory, deleteCategory } from "../lib/database/category/";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db } from "../utils/db";
+import { db, exportDatabase, loadDefaultData } from "../utils/db";
+import { IconTableExport, IconUpload } from "@tabler/icons-react";
 
 type Source = 'source' | 'period' | 'program' | 'operator';
 // type SourceEditorHandler = ((data: ICategory) => Promise<void>);
@@ -135,6 +136,16 @@ export default function SettingPage() {
                         updateListHandler={updateCategories}
                         // categories={period}
                         categories={categoryList?.filter(cat => cat.context === 'period')} />
+                </Grid.Col>
+                <Grid.Col span={12}>
+                    <Group justify="flex-end">
+                        <Button onClick={loadDefaultData} leftSection={<IconUpload size={20} />}>
+                            بارگیری اطلاعات پیش فرض
+                        </Button>
+                        <Button onClick={exportDatabase} leftSection={<IconTableExport size={20} />}>
+                            پشتیبان‌‌گیری پایگاه داده
+                        </Button>
+                    </Group>
                 </Grid.Col>
             </Grid>
             <Modal opened={opened} onClose={close} title="ویرایش">
