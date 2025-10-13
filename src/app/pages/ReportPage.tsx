@@ -1,9 +1,10 @@
-import { Document, Page, Text as PdfText, View, StyleSheet, Font } from '@react-pdf/renderer';
+import { Document, Page, Text as PdfText, View, StyleSheet, Font, Image } from '@react-pdf/renderer';
 import { CategoryType, IBudgetPopulated } from '../types/data';
 import { numberWithCommas, toFarsiNumber } from '../utils/number';
 import { shamsi, shamsiDateTime } from '../utils/date';
 import getVazirRegularBase64 from '../constants/Vazirmatn-Regular.js';
 import getVazirBoldBase64 from '../constants/Vazirmatn-Regular.js';
+import logoImage from '../../../public/logo.png';
 
 const Categories: Record<CategoryType, string> = {source: 'منبع', period: 'دوره', program: 'برنامه', operator: 'واحد اجرایی'};
 
@@ -143,6 +144,7 @@ export function ReportPage({title, budget, list}: IBudgetPDFProps) {
     return (
         <Document>
             <Page size="A4" style={styles.page}>
+                <Image src={logoImage.src} style={{width: 96, height: 96, margin: '0 auto'}}/>
                 <PdfText style={styles.header}>دانشکده علوم پزشکی بهبهان</PdfText>
                 <PdfText style={styles.subheader}>{title}</PdfText>
                 <View style={styles.table}>
@@ -260,6 +262,7 @@ export function ListReportPage({title, items}: ListReportPageProps) {
     return (
         <Document>
             <Page size={'A4'} orientation='landscape' style={styles.page}>
+                <Image src={logoImage.src} style={{width: 96, height: 96, margin: '0 auto'}}/>
                 <PdfText style={styles.header}>دانشکده علوم پزشکی بهبهان</PdfText>
                 <PdfText style={styles.subheader}>{title}</PdfText>
                 <View style={styles.table}>

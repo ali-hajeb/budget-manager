@@ -7,7 +7,7 @@ import { useDisclosure } from "@mantine/hooks";
 // import { ICategory } from "../lib/models/category";
 import { updateCategory, createCategory, deleteCategory } from "../lib/database/category/";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, exportDatabase, loadDefaultData } from "../utils/db";
+import { db, loadDefaultData } from "../utils/db";
 import { IconTableExport, IconUpload } from "@tabler/icons-react";
 
 type Source = 'source' | 'period' | 'program' | 'operator';
@@ -142,9 +142,9 @@ export default function SettingPage() {
                         <Button onClick={loadDefaultData} leftSection={<IconUpload size={20} />}>
                             بارگیری اطلاعات پیش فرض
                         </Button>
-                        <Button onClick={exportDatabase} leftSection={<IconTableExport size={20} />}>
-                            پشتیبان‌‌گیری پایگاه داده
-                        </Button>
+                        {/* <Button onClick={exportDatabase} leftSection={<IconTableExport size={20} />}> */}
+                        {/*     پشتیبان‌‌گیری پایگاه داده */}
+                        {/* </Button> */}
                     </Group>
                 </Grid.Col>
             </Grid>
