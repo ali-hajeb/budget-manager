@@ -41,6 +41,11 @@ td {
     font-feature-settings: "ss01", "tnum";
 }
 
+input {
+    font-family: Vazirmatn;
+    font-feature-settings: "ss01";
+}
+
 input::placeholder {
     font-family: Vazirmatn;
     font-feature-settings: "ss01";

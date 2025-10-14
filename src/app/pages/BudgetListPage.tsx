@@ -149,6 +149,7 @@ export default function BudgetListPage() {
                         _period={allocationMode.period.title}
                         _program={allocationMode.program.title}
                         _operator={allocationMode.operator.title}
+                        _remaining={allocationMode.remaining}
                         action={false} />}
                 {printMode && <NumberInput 
                     label='تعداد ردیف' 

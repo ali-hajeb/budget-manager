@@ -26,9 +26,10 @@ export interface BudgetPageProps {
     _period?: string;
     _program?: string;
     _code?: string;
+    _remaining?: number;
 }
 
-export default function BudgetPage({action, _source, _program, _period, _operator, _code}: BudgetPageProps) {
+export default function BudgetPage({action, _source, _program, _period, _operator, _code, _remaining}: BudgetPageProps) {
     const [date, setDate] = useState<string>((new Date()).toISOString());
     const [value, setValue] = useState<string>('');
     const [source, setSource] = useState<string>(_source || '');
@@ -189,6 +190,7 @@ export default function BudgetPage({action, _source, _program, _period, _operato
                             rightSection={<Text>ریال</Text>}
                             rightSectionWidth={40}
                             placeholder="10,000,000"
+                            max={_remaining}
                             thousandSeparator=','
                             onChange={setValue} />
                     </Grid.Col>

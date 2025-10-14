@@ -4,7 +4,9 @@ import "vazirmatn/Vazirmatn-font-face.css"
 import "./globals.css";
 import { createTheme, MantineProvider } from "@mantine/core";
 
-const theme = createTheme({});
+const theme = createTheme({
+    fontFamily: 'Vazirmatn',
+});
 
 export const metadata: Metadata = {
   title: "سمبا | سامانه مدیریت بودجه و اعتبارات",
