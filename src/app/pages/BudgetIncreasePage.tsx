@@ -191,6 +191,7 @@ export default function BudgetPage({action, _source, _program, _period, _operato
                             rightSectionWidth={40}
                             placeholder="10,000,000"
                             max={_remaining}
+                            min={0}
                             thousandSeparator=','
                             onChange={setValue} />
                     </Grid.Col>
